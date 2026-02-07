@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FactGuard - AI Hallucination & Fact-Checking Engine</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="bg-gray-950 text-white min-h-screen">
+    <!-- Header -->
+    <header class="border-b border-gray-800 bg-gray-950/80 backdrop-blur-xl sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-gradient-to-br from-emerald-500 to-cyan-500 rounded-xl flex items-center justify-center">
+                    <i class="fas fa-shield-halved text-white text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-transparent">FactGuard</h1>
+                    <p class="text-xs text-gray-500">AI Hallucination & Fact-Checking Engine</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-4">
+                <span class="text-xs text-gray-500 hidden sm:block">Powered by NLP Heuristics</span>
+                <a href="https://github.com/IncineratorR/factguard" target="_blank" class="text-gray-400 hover:text-white transition">
+                    <i class="fab fa-github text-xl"></i>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-6 py-8">
+        <!-- Hero Section -->
+        <div class="text-center mb-12">
+            <h2 class="text-4xl font-bold mb-4">
+                Detect <span class="bg-gradient-to-r from-red-400 to-orange-400 bg-clip-text text-transparent">Hallucinations</span> & Verify 
+                <span class="bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-transparent">Facts</span>
+            </h2>
+            <p class="text-gray-400 max-w-2xl mx-auto">
+                Paste any AI-generated text or article. FactGuard extracts factual claims, detects hallucination patterns, 
+                and provides a comprehensive trust score with actionable insights.
+            </p>
+        </div>
+
+        <!-- Input Section -->
+        <div class="grid lg:grid-cols-2 gap-8 mb-8">
+            <div class="space-y-4">
+                <div class="flex items-center justify-between">
+                    <label class="text-sm font-medium text-gray-300">Input Text</label>
+                    <div class="flex gap-2">
+                        <button onclick="loadExample()" class="text-xs px-3 py-1 bg-gray-800 hover:bg-gray-700 rounded-lg transition text-gray-400 hover:text-white">
+                            <i class="fas fa-flask mr-1"></i> Load Example
+                        </button>
+                        <button onclick="clearAll()" class="text-xs px-3 py-1 bg-gray-800 hover:bg-gray-700 rounded-lg transition text-gray-400 hover:text-white">
+                            <i class="fas fa-eraser mr-1"></i> Clear
+                        </button>
+                    </div>
+                </div>
+                <textarea id="inputText" rows="16" 
+                    class="w-full bg-gray-900 border border-gray-800 rounded-xl p-4 text-gray-200 text-sm font-mono resize-none focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 placeholder-gray-600"
+                    placeholder="Paste AI-generated text, news articles, or any content you want to fact-check..."></textarea>
+                
+                <div class="flex gap-3">
+                    <button onclick="analyzeText()" id="analyzeBtn"
+                        class="flex-1 bg-gradient-to-r from-emerald-600 to-cyan-600 hover:from-emerald-500 hover:to-cyan-500 text-white font-semibold py-3 px-6 rounded-xl transition-all duration-200 flex items-center justify-center gap-2">
+                        <i class="fas fa-microscope"></i> Full Analysis
+                    </button>
+                    <button onclick="quickCheck()" id="quickBtn"
+                        class="flex-1 bg-gray-800 hover:bg-gray-700 text-gray-300 font-semibold py-3 px-6 rounded-xl transition-all duration-200 flex items-center justify-center gap-2 border border-gray-700">
+                        <i class="fas fa-bolt"></i> Quick Check
+                    </button>
+                </div>
+            </div>
+
+            <!-- Trust Score Card -->
+            <div id="scoreCard" class="bg-gray-900 border border-gray-800 rounded-xl p-6 flex flex-col items-center justify-center min-h-[400px]">
+                <div id="scorePlaceholder" class="text-center">
+                    <div class="w-32 h-32 mx-auto mb-6 rounded-full border-4 border-dashed border-gray-700 flex items-center justify-center">
+                        <i class="fas fa-shield-halved text-4xl text-gray-700"></i>
+                    </div>
+                    <p class="text-gray-500 text-lg font-medium">Trust Score</p>
+                    <p class="text-gray-600 text-sm mt-2">Submit text to see analysis</p>
+                </div>
+                <div id="scoreResult" class="hidden text-center w-full">
+                    <div class="relative w-40 h-40 mx-auto mb-4">
+                        <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+                            <circle cx="60" cy="60" r="54" fill="none" stroke="#1f2937" stroke-width="8"/>
+                            <circle id="scoreCircle" cx="60" cy="60" r="54" fill="none" stroke="#10b981" stroke-width="8"
+                                stroke-dasharray="339.292" stroke-dashoffset="339.292" stroke-linecap="round"
+                                class="transition-all duration-1000 ease-out"/>
+                        </svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center">
+                            <span id="scoreValue" class="text-4xl font-bold">--</span>
+                            <span class="text-xs text-gray-500">/ 100</span>
+                        </div>
+                    </div>
+                    <div id="riskBadge" class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold mb-4">
+                        <span id="riskLevel">--</span>
+                    </div>
+                    <p id="riskMessage" class="text-gray-400 text-sm"></p>
+                    <div class="mt-6 grid grid-cols-3 gap-4 text-center">
+                        <div class="bg-gray-800/50 rounded-lg p-3">
+                            <div id="claimsCount" class="text-2xl font-bold text-cyan-400">0</div>
+                            <div class="text-xs text-gray-500">Claims Found</div>
+                        </div>
+                        <div class="bg-gray-800/50 rounded-lg p-3">
+                            <div id="patternsCount" class="text-2xl font-bold text-orange-400">0</div>
+                            <div class="text-xs text-gray-500">Red Flags</div>
+                        </div>
+                        <div class="bg-gray-800/50 rounded-lg p-3">
+                            <div id="indicatorsCount" class="text-2xl font-bold text-red-400">0</div>
+                            <div class="text-xs text-gray-500">Indicators</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading -->
+        <div id="loading" class="hidden mb-8">
+            <div class="bg-gray-900 border border-gray-800 rounded-xl p-8 text-center">
+                <div class="animate-spin w-12 h-12 border-4 border-emerald-500 border-t-transparent rounded-full mx-auto mb-4"></div>
+                <p class="text-gray-400">Analyzing text for hallucinations and factual claims...</p>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div id="results" class="hidden space-y-8">
+            <!-- Claims Analysis -->
+            <div class="bg-gray-900 border border-gray-800 rounded-xl overflow-hidden">
+                <div class="px-6 py-4 border-b border-gray-800 flex items-center gap-3">
+                    <i class="fas fa-search-plus text-cyan-400"></i>
+                    <h3 class="text-lg font-semibold">Extracted Claims</h3>
+                </div>
+                <div id="claimsList" class="divide-y divide-gray-800"></div>
+            </div>
+
+            <!-- Hallucination Patterns -->
+            <div class="bg-gray-900 border border-gray-800 rounded-xl overflow-hidden">
+                <div class="px-6 py-4 border-b border-gray-800 flex items-center gap-3">
+                    <i class="fas fa-exclamation-triangle text-orange-400"></i>
+                    <h3 class="text-lg font-semibold">Hallucination Patterns Detected</h3>
+                </div>
+                <div id="patternsList" class="divide-y divide-gray-800"></div>
+            </div>
+
+            <!-- Risk Breakdown -->
+            <div class="bg-gray-900 border border-gray-800 rounded-xl overflow-hidden">
+                <div class="px-6 py-4 border-b border-gray-800 flex items-center gap-3">
+                    <i class="fas fa-chart-bar text-emerald-400"></i>
+                    <h3 class="text-lg font-semibold">Risk Breakdown</h3>
+                </div>
+                <div id="riskBreakdown" class="p-6"></div>
+            </div>
+
+            <!-- Recommendations -->
+            <div class="bg-gray-900 border border-gray-800 rounded-xl overflow-hidden">
+                <div class="px-6 py-4 border-b border-gray-800 flex items-center gap-3">
+                    <i class="fas fa-lightbulb text-yellow-400"></i>
+                    <h3 class="text-lg font-semibold">Recommendations</h3>
+                </div>
+                <div id="recommendations" class="p-6"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-gray-800 mt-16 py-8 text-center text-gray-600 text-sm">
+        <p>FactGuard — Built to combat AI hallucinations and misinformation</p>
+        <p class="mt-1">Open source • NLP-powered • No data stored</p>
+    </footer>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
